@@ -1,0 +1,1863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Our Secret — Private Encrypted Diary</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Caveat (handwriting) & Quicksand (cozy readable body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================
+       THEME VARIABLES (Warm Stationery & Night Sky)
+       ============================================ */
+    :root {
+      --bg-primary: #fdf8f3;
+      --bg-secondary: #f6ede4;
+      --card-bg: rgba(255, 252, 248, 0.88);
+      --card-border: rgba(216, 180, 108, 0.35);
+      --text-main: #4a3b36;
+      --text-muted: #846f67;
+      --accent-rose: #d88a99;
+      --accent-rose-soft: #f7e4e8;
+      --accent-sage: #7fa087;
+      --accent-sage-soft: #e6efe8;
+      --accent-gold: #c9a152;
+      --shadow-soft: 0 10px 30px -10px rgba(132, 100, 82, 0.14);
+      --input-bg: #fffdf9;
+    }
+
+    body.night-mode {
+      --bg-primary: #111829;
+      --bg-secondary: #19223a;
+      --card-bg: rgba(25, 34, 58, 0.82);
+      --card-border: rgba(243, 210, 133, 0.22);
+      --text-main: #f4ece3;
+      --text-muted: #b3bed4;
+      --accent-rose: #f0a6b8;
+      --accent-rose-soft: rgba(240, 166, 184, 0.16);
+      --accent-sage: #9bc4a4;
+      --accent-sage-soft: rgba(155, 196, 164, 0.15);
+      --accent-gold: #f3d285;
+      --shadow-soft: 0 12px 32px -10px rgba(0, 0, 0, 0.45);
+      --input-bg: rgba(17, 24, 41, 0.72);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.45s ease, color 0.45s ease;
+      background-image:
+        radial-gradient(circle at 12% 18%, var(--accent-rose-soft) 0%, transparent 32%),
+        radial-gradient(circle at 88% 82%, var(--accent-sage-soft) 0%, transparent 35%);
+    }
+
+    .font-hand {
+      font-family: 'Caveat', cursive;
+    }
+
+    .cozy-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: transform 0.28s ease, box-shadow 0.28s ease, background-color 0.4s ease, border-color 0.4s ease;
+    }
+
+    .cozy-input {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .cozy-input:focus {
+      outline: none;
+      border-color: var(--accent-rose);
+      box-shadow: 0 0 0 3px var(--accent-rose-soft);
+    }
+
+    .cozy-btn {
+      background: linear-gradient(135deg, var(--accent-rose), #e4a1ae);
+      color: #fff;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      box-shadow: 0 6px 16px -4px rgba(216, 138, 153, 0.48);
+    }
+    .cozy-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px -6px rgba(216, 138, 153, 0.58);
+    }
+    .cozy-btn:active {
+      transform: translateY(0);
+    }
+
+    .cozy-btn-sage {
+      background: linear-gradient(135deg, var(--accent-sage), #96b89e);
+      color: #fff;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 6px 14px -4px rgba(127, 160, 135, 0.42);
+    }
+    .cozy-btn-sage:hover {
+      transform: translateY(-2px);
+    }
+
+    .cozy-btn-ghost {
+      background: transparent;
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+    .cozy-btn-ghost:hover {
+      background: var(--accent-rose-soft);
+      transform: translateY(-1px);
+    }
+
+    /* Notebook lined texture for diary cards */
+    .lined-paper {
+      background-image: repeating-linear-gradient(
+        transparent,
+        transparent 27px,
+        rgba(201, 161, 82, 0.14) 28px
+      );
+      line-height: 28px;
+    }
+
+    /* Floating ambient particles */
+    @keyframes floatUp {
+      0% {
+        transform: translateY(105vh) translateX(0) rotate(0deg);
+        opacity: 0;
+      }
+      12% { opacity: 0.65; }
+      85% { opacity: 0.55; }
+      100% {
+        transform: translateY(-15vh) translateX(32px) rotate(24deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0px) rotate(-3deg); }
+      50% { transform: translateY(-8px) rotate(3deg); }
+    }
+
+    @keyframes slowTwinkle {
+      0%, 100% { opacity: 0.4; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.12); }
+    }
+
+    @keyframes paperPlaneDrift {
+      0%, 100% { transform: translate(0, 0) rotate(-6deg); }
+      50% { transform: translate(12px, -10px) rotate(4deg); }
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes envelopeReveal {
+      0% { opacity: 0; transform: scale(0.88) translateY(16px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .floating-item {
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatUp linear infinite;
+    }
+
+    .doodle-bob {
+      animation: gentleBob 4.5s ease-in-out infinite;
+    }
+
+    .doodle-twinkle {
+      animation: slowTwinkle 3.2s ease-in-out infinite;
+    }
+
+    .doodle-plane {
+      animation: paperPlaneDrift 5.5s ease-in-out infinite;
+    }
+
+    .animate-in {
+      animation: fadeSlideIn 0.42s ease forwards;
+    }
+
+    .animate-letter {
+      animation: envelopeReveal 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Polaroid photo cards */
+    .polaroid-card {
+      background: #fffdfb;
+      padding: 12px 12px 24px 12px;
+      border-radius: 10px;
+      box-shadow: 0 10px 24px -8px rgba(74, 59, 54, 0.16);
+      border: 1px solid rgba(201, 161, 82, 0.25);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    body.night-mode .polaroid-card {
+      background: #1f2a44;
+      border-color: rgba(243, 210, 133, 0.22);
+    }
+    .polaroid-card:hover {
+      transform: translateY(-6px) rotate(0deg) !important;
+      box-shadow: 0 16px 32px -10px rgba(74, 59, 54, 0.24);
+    }
+
+    /* Tab active indicator */
+    .nav-tab {
+      position: relative;
+      transition: all 0.25s ease;
+    }
+    .nav-tab.active {
+      background: var(--accent-rose-soft);
+      color: var(--accent-rose);
+      font-weight: 700;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(201, 161, 82, 0.35);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="relative">
+
+  <!-- Ambient Floating Particles Layer -->
+  <div id="floating-bg" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+  <!-- Cute Animated Corner Doodles (Decorative SVG) -->
+  <div class="fixed top-20 left-3 md:left-6 pointer-events-none z-0 opacity-70 hidden sm:block doodle-bob">
+    <svg width="54" height="54" viewBox="0 0 64 64" fill="none">
+      <path d="M44 38.5A18 18 0 0 1 25.5 14a18 18 0 1 0 18.5 24.5z" fill="#f6d88c" stroke="#c9a152" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="23" cy="34" r="1.8" fill="#5e4b43"/>
+      <circle cx="30" cy="38" r="1.8" fill="#5e4b43"/>
+      <path d="M24 39.5c1.5 1.8 4 1.8 5 0" stroke="#5e4b43" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="19" cy="37" r="2.2" fill="#e8a8b4" opacity="0.6"/>
+    </svg>
+  </div>
+
+  <div class="fixed top-24 right-4 md:right-8 pointer-events-none z-0 opacity-75 hidden sm:block doodle-plane">
+    <svg width="56" height="44" viewBox="0 0 64 48" fill="none">
+      <path d="M6 26L56 8L40 42L27 29L6 26Z" fill="#fffdf9" stroke="#d88a99" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M56 8L27 29" stroke="#d88a99" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M27 29V39L34 34" stroke="#d88a99" stroke-width="1.6" stroke-linejoin="round"/>
+      <circle cx="12" cy="14" r="2" fill="#f3d285"/>
+    </svg>
+  </div>
+
+  <div class="fixed bottom-6 left-4 md:left-8 pointer-events-none z-0 opacity-70 hidden sm:block doodle-bob" style="animation-delay: 1.2s;">
+    <svg width="52" height="52" viewBox="0 0 64 64" fill="none">
+      <path d="M24 16c-2 4 2 5 0 9M32 14c-2 4 2 5 0 9M40 16c-2 4 2 5 0 9" stroke="#d88a99" stroke-width="2" stroke-linecap="round"/>
+      <path d="M16 30h28v10c0 8-6 14-14 14s-14-6-14-14V30z" fill="#e6efe8" stroke="#7fa087" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M44 33h4a5 5 0 0 1 0 10h-5" stroke="#7fa087" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="25" cy="40" r="1.5" fill="#4a3b36"/>
+      <circle cx="35" cy="40" r="1.5" fill="#4a3b36"/>
+      <path d="M28 44c1.5 1.5 3.5 1.5 5 0" stroke="#4a3b36" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <div class="fixed bottom-6 right-4 md:right-8 pointer-events-none z-0 opacity-75 hidden sm:block doodle-twinkle">
+    <svg width="54" height="50" viewBox="0 0 64 56" fill="none">
+      <rect x="10" y="18" width="44" height="30" rx="5" fill="#fffdf9" stroke="#c9a152" stroke-width="2"/>
+      <path d="M11 20l21 15 21-15" stroke="#c9a152" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M32 29c-2-3.5-6.5-2-6.5 1.5 0 3 6.5 6.5 6.5 6.5s6.5-3.5 6.5-6.5c0-3.5-4.5-5-6.5-1.5z" fill="#d88a99"/>
+      <path d="M52 6l1.5 4.5L58 12l-4.5 1.5L52 18l-1.5-4.5L46 12l4.5-1.5L52 6z" fill="#f3d285"/>
+    </svg>
+  </div>
+
+  <!-- ============================================
+       LOCK / ENCRYPTED ENTRANCE SCREEN
+       ============================================ -->
+  <div id="lock-screen" class="relative z-10 min-h-screen flex flex-col items-center justify-center px-4 py-10">
+    <div class="absolute top-4 right-4">
+      <button onclick="toggleTheme()" class="cozy-btn-ghost px-3 py-2 rounded-full text-sm flex items-center gap-2" title="Switch Theme">
+        <span class="theme-icon">🌙</span>
+        <span class="hidden sm:inline theme-label">Night Sky</span>
+      </button>
+    </div>
+
+    <div class="cozy-card w-full max-w-md rounded-3xl p-7 sm:p-9 text-center animate-in">
+      <div class="mx-auto w-16 h-16 rounded-full flex items-center justify-center mb-4" style="background: var(--accent-rose-soft);">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent-rose)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+
+      <p class="font-hand text-3xl sm:text-4xl mb-1" style="color: var(--accent-rose);">Our Secret Corner</p>
+      <p class="text-xs tracking-widest uppercase mb-5" style="color: var(--text-muted);">暗格里的秘密 · Encrypted Private Diary</p>
+
+      <!-- Dual-Mode Switch: Her Private Unlock vs Guest View -->
+      <div class="flex items-center p-1 rounded-full mb-5" style="background: var(--bg-secondary);">
+        <button id="lock-mode-owner" onclick="setLockMode('owner')" class="flex-1 py-1.5 rounded-full text-xs font-semibold transition-all" style="background: var(--accent-rose); color: #fff;">
+          Her Private Diary 🌸
+        </button>
+        <button id="lock-mode-guest" onclick="setLockMode('guest')" class="flex-1 py-1.5 rounded-full text-xs font-semibold transition-all" style="color: var(--text-muted);">
+          Guest View 🌿
+        </button>
+      </div>
+
+      <!-- Unlock Existing Vault View (Owner) -->
+      <div id="unlock-view" class="text-left space-y-4">
+        <div class="text-center mb-2">
+          <p id="owner-unlock-desc" class="text-sm" style="color: var(--text-muted);">Enter your secret passcode to decrypt &amp; open your sanctuary.</p>
+          <p id="hint-display" class="text-xs mt-1.5 font-hand text-xl hidden" style="color: var(--accent-gold);"></p>
+        </div>
+
+        <div>
+          <input id="unlock-passcode" type="password" placeholder="Enter secret passcode..." class="cozy-input w-full px-4 py-3 rounded-2xl text-sm text-center tracking-widest" onkeydown="if(event.key==='Enter') handleUnlockVault()" />
+        </div>
+
+        <p id="unlock-error" class="text-xs text-center text-rose-500 hidden font-semibold"></p>
+
+        <button onclick="handleUnlockVault()" class="cozy-btn w-full py-3 rounded-2xl font-semibold text-sm">
+          Unlock Our Secret 💌
+        </button>
+
+        <div class="flex items-center justify-between pt-2 text-xs" style="color: var(--text-muted);">
+          <button onclick="showImportFromLock()" class="hover:underline">Restore Backup</button>
+          <button onclick="confirmResetVault()" class="hover:underline text-rose-400">Reset Vault</button>
+        </div>
+      </div>
+
+      <!-- Guest / Shared Read-Only View -->
+      <div id="guest-lock-view" class="hidden text-left space-y-4">
+        <div id="guest-closed-notice" class="hidden rounded-2xl p-4 text-center text-xs leading-relaxed" style="background: var(--accent-rose-soft); color: var(--text-main);">
+          <div class="text-2xl mb-1.5">🔐</div>
+          <strong>She hasn't opened the door right now</strong><br />
+          This diary is private. Only she can turn on Guest Access from inside her Privacy &amp; Security settings.
+        </div>
+
+        <div id="guest-open-form" class="space-y-4">
+          <p class="text-xs text-center" style="color: var(--text-muted);">
+            If she shared a guest passcode with you, enter it below to view the pages she allowed.
+          </p>
+          <input id="guest-unlock-passcode" type="password" placeholder="Enter guest passcode..." class="cozy-input w-full px-4 py-3 rounded-2xl text-sm text-center tracking-widest" onkeydown="if(event.key==='Enter') handleUnlockGuest()" />
+          <p id="guest-unlock-error" class="text-xs text-center text-rose-500 hidden font-semibold"></p>
+          <button onclick="handleUnlockGuest()" class="cozy-btn-sage w-full py-3 rounded-2xl font-semibold text-sm">
+            Open Shared View 🌿
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <p class="mt-6 text-xs text-center max-w-sm opacity-75" style="color: var(--text-muted);">
+      Protected with Web Crypto API (PBKDF2 + AES-GCM 256-bit) before saving locally or syncing.
+    </p>
+  </div>
+
+  <!-- ============================================
+       MAIN DIARY APPLICATION (Hidden until unlocked)
+       ============================================ -->
+  <div id="app-screen" class="relative z-10 hidden min-h-screen flex flex-col">
+    <!-- Guest Read-Only Banner -->
+    <div id="guest-banner" class="hidden px-4 py-2 text-center text-xs font-semibold" style="background: var(--accent-sage-soft); color: var(--text-main); border-bottom: 1px solid var(--card-border);">
+      🌿 Read-Only Guest View — You are viewing only the pages she allowed.
+    </div>
+
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 cozy-card border-b rounded-none px-4 sm:px-6 py-3">
+      <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-full flex items-center justify-center text-lg" style="background: var(--accent-rose-soft);">🌸</div>
+          <div>
+            <h1 class="font-hand text-2xl sm:text-3xl leading-none font-bold" style="color: var(--accent-rose);">Our Secret</h1>
+            <div class="flex items-center gap-2">
+              <p class="text-[10px] tracking-widest uppercase" style="color: var(--text-muted);">Encrypted Sanctuary</p>
+              <span id="sync-status-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full hidden sm:inline-flex items-center gap-1" style="background: var(--bg-secondary); color: var(--text-muted);">
+                <span id="sync-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                <span id="sync-status-text">Saved locally</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openGuideModal()" class="cozy-btn-ghost px-3 py-1.5 rounded-full text-xs font-semibold">Guide</button>
+          <button id="security-nav-btn" onclick="openSecurityModal()" class="cozy-btn-ghost px-3 py-1.5 rounded-full text-xs font-semibold">🛡️ Privacy</button>
+          <button id="backup-nav-btn" onclick="exportEncryptedBackup()" class="cozy-btn-ghost px-3 py-1.5 rounded-full text-xs font-semibold">💾 Backup</button>
+          <button onclick="toggleTheme()" class="cozy-btn-ghost px-3 py-1.5 rounded-full text-xs flex items-center gap-1.5">
+            <span class="theme-icon">🌙</span>
+            <span class="hidden sm:inline theme-label">Night Sky</span>
+          </button>
+          <button onclick="lockNow()" class="cozy-btn px-3.5 py-1.5 rounded-full text-xs font-semibold">🔒 Lock Now</button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="max-w-5xl mx-auto flex flex-wrap gap-1.5 mt-3 pt-2.5 border-t" style="border-color: var(--card-border);">
+        <button data-tab="diary" onclick="switchTab('diary')" class="nav-tab active px-3.5 py-1.5 rounded-full text-xs sm:text-sm">📖 Daily Diary</button>
+        <button data-tab="notes" onclick="switchTab('notes')" class="nav-tab px-3.5 py-1.5 rounded-full text-xs sm:text-sm">💌 Desk Notes</button>
+        <button data-tab="memories" onclick="switchTab('memories')" class="nav-tab px-3.5 py-1.5 rounded-full text-xs sm:text-sm">📸 Memory Vault</button>
+        <button data-tab="letters" onclick="switchTab('letters')" class="nav-tab px-3.5 py-1.5 rounded-full text-xs sm:text-sm">✉️ Open When...</button>
+      </nav>
+    </header>
+
+    <main class="max-w-5xl w-full mx-auto flex-1 px-4 sm:px-6 py-6 space-y-6">
+      <!-- ========================================
+           TAB 1: DAILY DIARY
+           ======================================== -->
+      <section id="tab-diary" class="space-y-6 animate-in">
+        <div class="cozy-card rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-hand text-3xl font-semibold">Today's Quiet Page</h2>
+              <p id="diary-live-date" class="text-xs" style="color: var(--text-muted);"></p>
+            </div>
+            <div id="editing-indicator" class="hidden items-center gap-2 text-xs font-semibold" style="color: var(--accent-sage);">
+              <span>Editing entry...</span>
+              <button onclick="cancelDiaryEdit()" class="underline">Cancel</button>
+            </div>
+          </div>
+
+          <input id="editing-diary-id" type="hidden" value="" />
+          <input id="diary-title" type="text" placeholder="Give today a title (optional)..." class="cozy-input w-full px-4 py-2.5 rounded-2xl text-sm" />
+
+          <div id="mood-selector" class="flex flex-wrap gap-2"></div>
+
+          <textarea id="diary-content" rows="5" placeholder="Write whatever is on your heart..." class="cozy-input lined-paper w-full px-4 py-3 rounded-2xl text-sm"></textarea>
+
+          <div class="flex justify-end">
+            <button onclick="saveDiaryEntry()" class="cozy-btn px-6 py-2.5 rounded-full text-sm font-semibold">
+              <span id="save-diary-btn-label">Save Entry</span> ✨
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+          <input id="diary-search" type="text" oninput="renderDiary()" placeholder="Search your memories & thoughts..." class="cozy-input px-4 py-2 rounded-full text-xs sm:text-sm flex-1 max-w-sm" />
+          <select id="diary-mood-filter" onchange="renderDiary()" class="cozy-input px-4 py-2 rounded-full text-xs sm:text-sm">
+            <option value="all">All Moods</option>
+          </select>
+        </div>
+
+        <!-- Timeline Feed -->
+        <div id="diary-list" class="space-y-4"></div>
+      </section>
+
+      <!-- ========================================
+           TAB 2: TWO-WAY "DESK NOTES"
+           ======================================== -->
+      <section id="tab-notes" class="hidden space-y-6 animate-in">
+        <div class="cozy-card rounded-3xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="font-hand text-3xl font-semibold">Passing Notes Under the Desk</h2>
+              <p class="text-xs" style="color: var(--text-muted);">Leave little thoughts, reminders, or replies for each other.</p>
+            </div>
+            <div class="flex items-center p-1 rounded-full" style="background: var(--bg-secondary);">
+              <button id="author-her-btn" onclick="setNoteAuthor('her')" class="px-3 py-1 rounded-full text-xs font-semibold transition-all" style="background: var(--accent-rose); color: #fff;">From Her 🌸</button>
+              <button id="author-me-btn" onclick="setNoteAuthor('me')" class="px-3 py-1 rounded-full text-xs font-semibold transition-all" style="color: var(--text-muted);">From Me 🌿</button>
+            </div>
+          </div>
+
+          <textarea id="desk-note-text" rows="2" placeholder="Write a tiny note to pass across the desk..." class="cozy-input w-full px-4 py-3 rounded-2xl text-sm resize-none"></textarea>
+          <div class="mt-3 flex justify-end">
+            <button onclick="addDeskNote()" class="cozy-btn-sage px-5 py-2 rounded-full text-sm font-semibold">Pass Note ✉️</button>
+          </div>
+        </div>
+
+        <div id="notes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- ========================================
+           TAB 3: MEMORY VAULT (Polaroid Gallery)
+           ======================================== -->
+      <section id="tab-memories" class="hidden space-y-6 animate-in">
+        <div class="cozy-card rounded-3xl p-5 sm:p-6">
+          <h2 class="font-hand text-3xl font-semibold mb-1">Memory Vault</h2>
+          <p class="text-xs mb-4" style="color: var(--text-muted);">Tiny snapshots we want to keep safe forever (photos are compressed &amp; encrypted locally).</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+            <input id="mem-caption" type="text" placeholder="Short caption (e.g., Sunset walk)" class="cozy-input px-4 py-2.5 rounded-2xl text-sm" />
+            <input id="mem-date" type="date" class="cozy-input px-4 py-2.5 rounded-2xl text-sm" />
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <label class="cozy-btn-ghost px-4 py-2 rounded-full text-xs font-semibold cursor-pointer inline-flex items-center gap-2">
+              <span>📷</span> <span id="mem-photo-label">Attach Photo (optional)</span>
+              <input id="mem-photo" type="file" accept="image/*" class="hidden" onchange="handleMemoryPhotoSelect(event)" />
+            </label>
+            <button onclick="addMemory()" class="cozy-btn px-5 py-2.5 rounded-full text-sm font-semibold">Save Polaroid ✨</button>
+          </div>
+        </div>
+
+        <div id="memories-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </section>
+
+      <!-- ========================================
+           TAB 4: "OPEN WHEN..." LETTERS
+           ======================================== -->
+      <section id="tab-letters" class="hidden space-y-6 animate-in">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-hand text-3xl sm:text-4xl font-semibold">Open When... Time Capsule</h2>
+            <p class="text-xs" style="color: var(--text-muted);">Tap a sealed envelope whenever your heart needs a little comfort.</p>
+          </div>
+          <button onclick="toggleNewLetterForm()" class="cozy-btn-sage px-4 py-2 rounded-full text-xs font-semibold">+ Write New Letter</button>
+        </div>
+
+        <div id="new-letter-form" class="hidden cozy-card rounded-3xl p-5 space-y-3">
+          <input id="letter-title" type="text" placeholder="e.g., Open when you feel proud of yourself" class="cozy-input w-full px-4 py-2.5 rounded-2xl text-sm" />
+          <textarea id="letter-body" rows="4" placeholder="Write the secret message to reveal inside this envelope..." class="cozy-input lined-paper w-full px-4 py-3 rounded-2xl text-sm"></textarea>
+          <div class="flex justify-end gap-2">
+            <button onclick="toggleNewLetterForm()" class="cozy-btn-ghost px-4 py-2 rounded-full text-xs font-semibold">Cancel</button>
+            <button onclick="addOpenWhenLetter()" class="cozy-btn px-5 py-2 rounded-full text-xs font-semibold">Seal Envelope 💌</button>
+          </div>
+        </div>
+
+        <div id="letters-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-5"></div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-5 px-4 text-xs opacity-70" style="color: var(--text-muted);">
+      Made with warmth &amp; quiet devotion · Inspired by <em>Our Secret (暗格里的秘密)</em>
+    </footer>
+  </div>
+
+  <!-- ============================================
+       MODALS (Guide, Letter Reader, Confirm, Security)
+       ============================================ -->
+  <!-- Privacy & Security Modal -->
+  <div id="security-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background: rgba(17, 24, 41, 0.58); backdrop-filter: blur(5px);">
+    <div class="cozy-card w-full max-w-lg rounded-3xl p-6 sm:p-7 animate-in max-h-[88vh] overflow-y-auto relative">
+      <button onclick="closeSecurityModal()" class="absolute top-4 right-4 cozy-btn-ghost w-8 h-8 rounded-full text-sm flex items-center justify-center">✕</button>
+      <div class="flex items-center gap-2 mb-1">
+        <span class="text-2xl">🛡️</span>
+        <h3 class="font-hand text-3xl font-bold" style="color: var(--accent-rose);">Privacy &amp; Security</h3>
+      </div>
+      <p class="text-xs mb-5" style="color: var(--text-muted);">You are in complete control of who can open this diary.</p>
+
+      <!-- Section 1: Change My Passcode -->
+      <div class="rounded-2xl p-4 mb-5 space-y-3" style="background: var(--bg-secondary);">
+        <h4 class="text-sm font-bold flex items-center gap-1.5">🔑 Change My Passcode</h4>
+        <p class="text-xs leading-relaxed" style="color: var(--text-muted);">
+          Once you change it, <strong>2103</strong> (or your old passcode) will no longer open this diary—only your new passcode will. Everything is freshly re-encrypted.
+        </p>
+        <input id="sec-current-pass" type="password" placeholder="Current passcode" class="cozy-input w-full px-3.5 py-2.5 rounded-xl text-xs" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input id="sec-new-pass" type="password" placeholder="New passcode (min 3 chars)" class="cozy-input w-full px-3.5 py-2.5 rounded-xl text-xs" />
+          <input id="sec-confirm-pass" type="password" placeholder="Confirm new passcode" class="cozy-input w-full px-3.5 py-2.5 rounded-xl text-xs" />
+        </div>
+        <input id="sec-new-hint" type="text" placeholder="Optional new hint (leave blank to clear)" class="cozy-input w-full px-3.5 py-2.5 rounded-xl text-xs" />
+        <p id="sec-pass-error" class="text-xs text-rose-500 font-semibold hidden"></p>
+        <button onclick="handleChangePasscode()" class="cozy-btn w-full py-2.5 rounded-xl text-xs font-semibold">
+          Update Passcode &amp; Re-encrypt Diary ✨
+        </button>
+      </div>
+
+      <!-- Section 2: Allow Him to See My Diary -->
+      <div class="rounded-2xl p-4 space-y-3" style="background: var(--bg-secondary);">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h4 class="text-sm font-bold flex items-center gap-1.5">👀 Allow Him to See My Diary</h4>
+            <p class="text-[11px]" style="color: var(--text-muted);">Off by default for complete privacy. Turn on to create a read-only Guest View.</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input id="guest-allow-toggle" type="checkbox" class="sr-only peer" onchange="toggleGuestAccessOptions()" />
+            <div class="w-11 h-6 bg-gray-300 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-rose-400"></div>
+          </label>
+        </div>
+
+        <div id="guest-settings-body" class="hidden pt-2 border-t space-y-3" style="border-color: var(--card-border);">
+          <div>
+            <label class="block text-xs font-semibold mb-1.5">Choose what he is allowed to see (read-only):</label>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input id="share-diary" type="checkbox" class="accent-rose-400" checked /> Daily Diary
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input id="share-notes" type="checkbox" class="accent-rose-400" checked /> Desk Notes
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input id="share-memories" type="checkbox" class="accent-rose-400" /> Memory Vault
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input id="share-letters" type="checkbox" class="accent-rose-400" /> Open When...
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1">Guest View Passcode (separate from yours)</label>
+            <input id="guest-pass-input" type="password" placeholder="e.g., a special word to share with him" class="cozy-input w-full px-3.5 py-2.5 rounded-xl text-xs" />
+          </div>
+
+          <p id="sec-guest-error" class="text-xs text-rose-500 font-semibold hidden"></p>
+
+          <button onclick="saveGuestAccess()" class="cozy-btn-sage w-full py-2.5 rounded-xl text-xs font-semibold">
+            Save &amp; Encrypt Guest Snapshot 🌿
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Welcome Tour / Guide Modal -->
+  <div id="guide-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background: rgba(17, 24, 41, 0.55); backdrop-filter: blur(5px);">
+    <div class="cozy-card w-full max-w-md rounded-3xl p-6 sm:p-7 animate-in text-center">
+      <div id="guide-emoji" class="text-5xl mb-3">🌸</div>
+      <h3 id="guide-title" class="font-hand text-3xl font-bold mb-2" style="color: var(--accent-rose);">Welcome to Your Secret Corner</h3>
+      <p id="guide-body" class="text-sm leading-relaxed mb-6" style="color: var(--text-muted);"></p>
+
+      <div id="guide-dots" class="flex justify-center gap-2 mb-5"></div>
+
+      <div class="flex items-center justify-between gap-2">
+        <button onclick="closeGuideModal()" class="cozy-btn-ghost px-4 py-2 rounded-full text-xs font-semibold">Skip</button>
+        <div class="flex gap-2">
+          <button id="guide-prev" onclick="stepGuide(-1)" class="cozy-btn-ghost px-4 py-2 rounded-full text-xs font-semibold hidden">Back</button>
+          <button id="guide-next" onclick="stepGuide(1)" class="cozy-btn px-5 py-2 rounded-full text-xs font-semibold">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Letter Reader Modal -->
+  <div id="letter-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background: rgba(17, 24, 41, 0.6); backdrop-filter: blur(6px);">
+    <div class="cozy-card w-full max-w-lg rounded-3xl p-6 sm:p-8 animate-letter relative">
+      <button onclick="closeLetterModal()" class="absolute top-4 right-4 cozy-btn-ghost w-8 h-8 rounded-full text-sm flex items-center justify-center">✕</button>
+      <div class="text-xs uppercase tracking-widest mb-1" style="color: var(--accent-gold);">Unsealed Letter</div>
+      <h3 id="modal-letter-title" class="font-hand text-3xl font-bold mb-4" style="color: var(--accent-rose);"></h3>
+      <div id="modal-letter-body" class="lined-paper text-sm whitespace-pre-wrap leading-7 p-4 rounded-2xl max-h-[55vh] overflow-y-auto" style="background: var(--bg-secondary);"></div>
+      <div class="mt-5 flex items-center justify-between">
+        <button id="delete-letter-btn" onclick="" class="text-xs text-rose-400 hover:underline">Delete letter</button>
+        <button onclick="closeLetterModal()" class="cozy-btn px-5 py-2 rounded-full text-xs font-semibold">Fold &amp; Keep Safe</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background: rgba(17, 24, 41, 0.55); backdrop-filter: blur(4px);">
+    <div class="cozy-card w-full max-w-sm rounded-3xl p-6 text-center animate-in">
+      <p id="confirm-message" class="text-sm font-medium mb-5"></p>
+      <div class="flex justify-center gap-3">
+        <button onclick="resolveConfirm(false)" class="cozy-btn-ghost px-5 py-2 rounded-full text-xs font-semibold">Cancel</button>
+        <button onclick="resolveConfirm(true)" class="cozy-btn px-5 py-2 rounded-full text-xs font-semibold">Yes, sure</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden File Input for Backup Import -->
+  <input id="import-backup-input" type="file" accept=".json" class="hidden" onchange="handleImportBackup(event)" />
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-all duration-300" style="background: var(--text-main); color: var(--bg-primary);"></div>
+
+  <!-- ============================================
+       JAVASCRIPT: CRYPTO, STATE, & INTERACTIONS
+       ============================================ -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const STORAGE_KEY = 'our_secret_encrypted_vault_v1';
+    const GUEST_STORAGE_KEY = 'our_secret_guest_snapshot_v1';
+    const DEFAULT_PASSCODE = '2103';
+    const THEME_KEY = 'our_secret_theme';
+    const GUIDE_SEEN_KEY = 'our_secret_guide_seen';
+
+    /* ============================================
+       FIREBASE CLOUD SYNC SETUP (End-to-End Encrypted)
+       ============================================ */
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'our-secret-diary';
+    let db = null;
+    let auth = null;
+    let cloudReady = false;
+
+    function updateSyncStatus(state, label) {
+      const textEl = document.getElementById('sync-status-text');
+      const dotEl = document.getElementById('sync-status-dot');
+      if (!textEl || !dotEl) return;
+      textEl.textContent = label;
+      dotEl.className = 'w-1.5 h-1.5 rounded-full ';
+      if (state === 'synced') dotEl.className += 'bg-emerald-400';
+      else if (state === 'syncing') dotEl.className += 'bg-sky-400 animate-pulse';
+      else dotEl.className += 'bg-amber-400';
+    }
+
+    async function initCloudSync() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          updateSyncStatus('local', 'Saved locally');
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        cloudReady = Boolean(auth.currentUser);
+        if (cloudReady) {
+          updateSyncStatus('synced', 'Cloud ready');
+          await Promise.all([pullVaultFromCloud(), pullGuestFromCloud()]);
+          initLockScreen();
+        }
+      } catch (err) {
+        console.warn('Cloud sync unavailable, using local fallback:', err);
+        cloudReady = false;
+        updateSyncStatus('local', 'Saved locally');
+      }
+    }
+
+    function getVaultDocRef() {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'our_secret_vault', 'main_encrypted_vault');
+    }
+
+    function getGuestDocRef() {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'our_secret_vault', 'guest_encrypted_snapshot');
+    }
+
+    async function pullVaultFromCloud() {
+      if (!cloudReady || !auth.currentUser) return null;
+      try {
+        const snap = await getDoc(getVaultDocRef());
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data && data.salt && data.iv && data.ciphertext) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            return data;
+          }
+        }
+      } catch (err) {
+        console.warn('Failed to pull vault from cloud:', err);
+      }
+      return null;
+    }
+
+    async function pushVaultToCloud(payload) {
+      if (!cloudReady || !auth.currentUser) {
+        updateSyncStatus('local', 'Saved locally');
+        return;
+      }
+      try {
+        updateSyncStatus('syncing', 'Syncing...');
+        await setDoc(getVaultDocRef(), { ...payload, updatedAt: Date.now() });
+        updateSyncStatus('synced', 'Synced to cloud');
+      } catch (err) {
+        console.warn('Cloud push failed, kept locally:', err);
+        updateSyncStatus('local', 'Saved locally');
+      }
+    }
+
+    async function pullGuestFromCloud() {
+      if (!cloudReady || !auth.currentUser) return null;
+      try {
+        const snap = await getDoc(getGuestDocRef());
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data && data.salt && data.iv && data.ciphertext) {
+            localStorage.setItem(GUEST_STORAGE_KEY, JSON.stringify(data));
+            return data;
+          }
+        }
+      } catch (err) {
+        console.warn('Failed to pull guest snapshot from cloud:', err);
+      }
+      return null;
+    }
+
+    async function pushGuestToCloud(payload) {
+      if (!cloudReady || !auth.currentUser) return;
+      try {
+        updateSyncStatus('syncing', 'Syncing...');
+        await setDoc(getGuestDocRef(), { ...payload, updatedAt: Date.now() });
+        updateSyncStatus('synced', 'Synced to cloud');
+      } catch (err) {
+        console.warn('Guest cloud push failed:', err);
+      }
+    }
+
+    async function deleteGuestFromCloud() {
+      if (!cloudReady || !auth.currentUser) return;
+      try {
+        await deleteDoc(getGuestDocRef());
+      } catch (err) {
+        console.warn('Guest cloud delete failed:', err);
+      }
+    }
+
+    const MOODS = [
+      { id: 'happy', emoji: '😊', label: 'Happy' },
+      { id: 'loved', emoji: '🥰', label: 'Loved' },
+      { id: 'grateful', emoji: '🌸', label: 'Grateful' },
+      { id: 'dreamy', emoji: '✨', label: 'Dreamy' },
+      { id: 'tired', emoji: '🥱', label: 'Tired' },
+      { id: 'stressed', emoji: '🌧️', label: 'Stressed' },
+    ];
+
+    const GUIDE_STEPS = [
+      {
+        emoji: '🔐',
+        title: 'A Sanctuary Just For You',
+        body: 'Everything inside this diary is locked and genuinely encrypted with your secret passcode (initially 2103). Tap "🛡️ Privacy" in the top bar anytime to change your passcode so only YOU can open it.'
+      },
+      {
+        emoji: '👀',
+        title: 'You Control Who Can See',
+        body: 'Inside "🛡️ Privacy", there is an "Allow Him to See My Diary" switch (OFF by default). Only when you turn it on and share a separate guest passcode can he view the pages you allow—in read-only mode.'
+      },
+      {
+        emoji: '📖',
+        title: 'Daily Diary & Moods',
+        body: 'Write down whatever is on your heart—good days, tiny wins, or heavy thoughts. Pick a mood icon and save it to your private timeline anytime.'
+      },
+      {
+        emoji: '💌',
+        title: 'Two-Way Desk Notes',
+        body: 'Just like passing little notes under a school desk! You can leave a note from yourself and switch to "From Me" to leave replies or sweet reminders underneath.'
+      },
+      {
+        emoji: '✉️',
+        title: 'Memories & Open When...',
+        body: 'Save polaroid snapshots in the Memory Vault, and tap the sealed envelopes in "Open When..." whenever you need a warm hug in words.'
+      }
+    ];
+
+    let activeCryptoKey = null;
+    let activeSaltBase64 = null;
+    let activePasscode = null;
+    let vaultData = null;
+    let isGuestMode = false;
+    let guestPermissions = { diary: true, notes: true, memories: true, letters: true };
+    let selectedMood = 'loved';
+    let currentNoteAuthor = 'her';
+    let pendingMemoryPhotoData = null;
+    let currentGuideStep = 0;
+    let confirmCallback = null;
+
+    /* ============================================
+       WEB CRYPTO API (PBKDF2 + AES-GCM 256-bit)
+       ============================================ */
+    const textEncoder = new TextEncoder();
+    const textDecoder = new TextDecoder();
+
+    function bufferToBase64(buf) {
+      const bytes = new Uint8Array(buf);
+      let binary = '';
+      for (let i = 0; i < bytes.byteLength; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    function base64ToBuffer(b64) {
+      const binary = atob(b64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes.buffer;
+    }
+
+    async function deriveKeyFromPasscode(passcode, saltBuffer) {
+      const keyMaterial = await crypto.subtle.importKey(
+        'raw',
+        textEncoder.encode(passcode),
+        'PBKDF2',
+        false,
+        ['deriveKey']
+      );
+      return crypto.subtle.deriveKey(
+        {
+          name: 'PBKDF2',
+          salt: saltBuffer,
+          iterations: 100000,
+          hash: 'SHA-256'
+        },
+        keyMaterial,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    async function encryptAndSaveVault() {
+      if (!activeCryptoKey || !vaultData) return;
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const plaintext = textEncoder.encode(JSON.stringify(vaultData));
+      const ciphertext = await crypto.subtle.encrypt(
+        { name: 'AES-GCM', iv },
+        activeCryptoKey,
+        plaintext
+      );
+      const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      const payload = {
+        salt: activeSaltBase64,
+        iv: bufferToBase64(iv),
+        ciphertext: bufferToBase64(ciphertext),
+        hint: existing.hint || ''
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      await pushVaultToCloud(payload);
+    }
+
+    async function decryptVaultPayload(payload, passcode) {
+      const saltBuf = base64ToBuffer(payload.salt);
+      const ivBuf = base64ToBuffer(payload.iv);
+      const cipherBuf = base64ToBuffer(payload.ciphertext);
+      const key = await deriveKeyFromPasscode(passcode, saltBuf);
+      const decryptedBuf = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: new Uint8Array(ivBuf) },
+        key,
+        cipherBuf
+      );
+      const parsed = JSON.parse(textDecoder.decode(decryptedBuf));
+      return { key, data: parsed };
+    }
+
+    function createStarterVault() {
+      const today = new Date();
+      const fmtDate = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      return {
+        diary: [
+          {
+            id: 'd1',
+            title: 'A quiet little corner of our own',
+            content: 'I still can’t believe I have my own secret website now. Whenever the world feels a little too loud, I’m going to come here, write down what’s in my head, and leave all the heavy stuff on this page.',
+            mood: 'loved',
+            date: fmtDate(today),
+            timestamp: Date.now()
+          }
+        ],
+        notes: [
+          {
+            id: 'n1',
+            author: 'me',
+            text: 'No matter how busy or stressful today gets, remember I’m always cheering for you in the front row. Drink some water too! 🍵',
+            date: fmtDate(today),
+            replies: [
+              { author: 'her', text: 'Hehe, okay I just drank a glass! Thank you for making this for me. 💕' }
+            ]
+          }
+        ],
+        memories: [
+          {
+            id: 'm1',
+            caption: 'The day this secret diary was born',
+            date: today.toISOString().split('T')[0],
+            photo: null,
+            tilt: -2
+          }
+        ],
+        letters: [
+          {
+            id: 'l1',
+            title: "Open when you're having a bad day",
+            body: "Hey, take a slow deep breath.\n\nBad days feel huge right now, but they are only tiny chapters—not the whole story. You don’t have to solve everything tonight. Rest your eyes, have something warm to drink, and remember how deeply cared for you are. I’m always just one message away."
+          },
+          {
+            id: 'l2',
+            title: "Open when you miss me",
+            body: "If you’re opening this right now, just know I’m probably thinking of you too.\n\nClose your eyes for three seconds and picture my favorite smile of yours. Distance and busy schedules are only temporary—our little secret corner is always here keeping us close."
+          },
+          {
+            id: 'l3',
+            title: "Open when you need a smile",
+            body: "Quick reminder:\n1. You are effortlessly wonderful.\n2. Your laugh makes everything 10x brighter.\n3. You’ve survived 100% of your toughest days so far—pretty impressive track record if you ask me! ✨"
+          },
+          {
+            id: 'l4',
+            title: "Open when you can't sleep",
+            body: "Put your phone brightness all the way down, fluff your pillow, and let your shoulders drop.\n\nLeave tomorrow’s worries right here in this diary—I’ll guard them for you overnight. Goodnight, sleep peacefully under the same night sky. 🌙"
+          }
+        ]
+      };
+    }
+
+    function initFloatingParticles() {
+      const container = document.getElementById('floating-bg');
+      const symbols = ['✦', '♡', '·', '⋆', '✿', '✧'];
+      for (let i = 0; i < 18; i++) {
+        const el = document.createElement('div');
+        el.className = 'floating-item';
+        el.textContent = symbols[i % symbols.length];
+        el.style.left = `${Math.random() * 100}vw`;
+        el.style.fontSize = `${10 + Math.random() * 14}px`;
+        el.style.color = i % 3 === 0 ? 'var(--accent-rose)' : (i % 3 === 1 ? 'var(--accent-gold)' : 'var(--accent-sage)');
+        el.style.animationDuration = `${14 + Math.random() * 16}s`;
+        el.style.animationDelay = `${-Math.random() * 20}s`;
+        container.appendChild(el);
+      }
+    }
+
+    function applyTheme(isNight) {
+      document.body.classList.toggle('night-mode', isNight);
+      document.querySelectorAll('.theme-icon').forEach(el => el.textContent = isNight ? '☀️' : '🌙');
+      document.querySelectorAll('.theme-label').forEach(el => el.textContent = isNight ? 'Warm Paper' : 'Night Sky');
+      localStorage.setItem(THEME_KEY, isNight ? 'night' : 'light');
+    }
+
+    function toggleTheme() {
+      const isNight = !document.body.classList.contains('night-mode');
+      applyTheme(isNight);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.style.opacity = '1';
+      toast.style.transform = 'translate(-50%, -8px)';
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translate(-50%, 0px)';
+      }, 2800);
+    }
+
+    function showConfirm(message, onConfirm) {
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function resolveConfirm(accepted) {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (accepted && typeof confirmCallback === 'function') {
+        confirmCallback();
+      }
+      confirmCallback = null;
+    }
+
+    function setLockMode(mode) {
+      const ownerBtn = document.getElementById('lock-mode-owner');
+      const guestBtn = document.getElementById('lock-mode-guest');
+      const unlockView = document.getElementById('unlock-view');
+      const guestView = document.getElementById('guest-lock-view');
+
+      if (mode === 'owner') {
+        ownerBtn.style.background = 'var(--accent-rose)'; ownerBtn.style.color = '#fff';
+        guestBtn.style.background = 'transparent'; guestBtn.style.color = 'var(--text-muted)';
+        unlockView.classList.remove('hidden');
+        guestView.classList.add('hidden');
+      } else {
+        guestBtn.style.background = 'var(--accent-sage)'; guestBtn.style.color = '#fff';
+        ownerBtn.style.background = 'transparent'; ownerBtn.style.color = 'var(--text-muted)';
+        unlockView.classList.add('hidden');
+        guestView.classList.remove('hidden');
+        updateGuestLockAvailability();
+      }
+    }
+
+    async function updateGuestLockAvailability() {
+      await pullGuestFromCloud();
+      const hasGuestSnapshot = Boolean(localStorage.getItem(GUEST_STORAGE_KEY));
+      document.getElementById('guest-closed-notice').classList.toggle('hidden', hasGuestSnapshot);
+      document.getElementById('guest-open-form').classList.toggle('hidden', !hasGuestSnapshot);
+      document.getElementById('guest-unlock-error').classList.add('hidden');
+    }
+
+    function initLockScreen() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const hintEl = document.getElementById('hint-display');
+      const descEl = document.getElementById('owner-unlock-desc');
+
+      if (!raw) {
+        descEl.textContent = 'Welcome! Enter the initial passcode to unlock your new encrypted sanctuary.';
+        hintEl.textContent = 'First-time initial passcode: 2103 (you can change it inside Privacy)';
+        hintEl.classList.remove('hidden');
+      } else {
+        descEl.textContent = 'Enter your secret passcode to decrypt & open your sanctuary.';
+        const payload = JSON.parse(raw);
+        if (payload.hint) {
+          hintEl.textContent = `Hint: ${payload.hint}`;
+          hintEl.classList.remove('hidden');
+        } else {
+          hintEl.classList.add('hidden');
+        }
+      }
+      setLockMode('owner');
+    }
+
+    async function handleUnlockVault() {
+      const passcode = document.getElementById('unlock-passcode').value.trim();
+      const errEl = document.getElementById('unlock-error');
+      errEl.classList.add('hidden');
+
+      if (cloudReady) {
+        await pullVaultFromCloud();
+      }
+      const raw = localStorage.getItem(STORAGE_KEY);
+
+      if (!raw) {
+        if (passcode !== DEFAULT_PASSCODE) {
+          errEl.textContent = 'For your first visit, enter the initial passcode: 2103';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        activeSaltBase64 = bufferToBase64(salt);
+        activeCryptoKey = await deriveKeyFromPasscode(DEFAULT_PASSCODE, salt);
+        activePasscode = DEFAULT_PASSCODE;
+        vaultData = createStarterVault();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          salt: activeSaltBase64,
+          hint: 'Initial passcode is 2103 (change it inside Privacy!)'
+        }));
+        await encryptAndSaveVault();
+        document.getElementById('unlock-passcode').value = '';
+        isGuestMode = false;
+        enterApp();
+        showToast('Welcome! Your encrypted diary is unlocked ✨');
+        return;
+      }
+
+      try {
+        const payload = JSON.parse(raw);
+        const result = await decryptVaultPayload(payload, passcode);
+        activeCryptoKey = result.key;
+        activeSaltBase64 = payload.salt;
+        activePasscode = passcode;
+        vaultData = result.data;
+        isGuestMode = false;
+        document.getElementById('unlock-passcode').value = '';
+        enterApp();
+      } catch (err) {
+        errEl.textContent = 'Wrong passcode — could not decrypt the diary. Try again gently.';
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    async function handleUnlockGuest() {
+      const passcode = document.getElementById('guest-unlock-passcode').value.trim();
+      const errEl = document.getElementById('guest-unlock-error');
+      errEl.classList.add('hidden');
+      if (cloudReady) {
+        await pullGuestFromCloud();
+      }
+      const rawGuest = localStorage.getItem(GUEST_STORAGE_KEY);
+      if (!rawGuest) {
+        updateGuestLockAvailability();
+        return;
+      }
+      try {
+        const payload = JSON.parse(rawGuest);
+        const result = await decryptVaultPayload(payload, passcode);
+        activeCryptoKey = null;
+        activePasscode = null;
+        vaultData = result.data.snapshot;
+        guestPermissions = result.data.permissions || { diary: false, notes: false, memories: false, letters: false };
+        isGuestMode = true;
+        document.getElementById('guest-unlock-passcode').value = '';
+        enterApp();
+        showToast('Opened in Read-Only Guest View 🌿');
+      } catch {
+        errEl.textContent = 'Wrong guest passcode — please ask her for the current code.';
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function enterApp() {
+      document.getElementById('lock-screen').classList.add('hidden');
+      document.getElementById('app-screen').classList.remove('hidden');
+      document.getElementById('diary-live-date').textContent = new Date().toLocaleDateString('en-US', {
+        weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'
+      });
+      document.getElementById('mem-date').value = new Date().toISOString().split('T')[0];
+
+      document.getElementById('guest-banner').classList.toggle('hidden', !isGuestMode);
+      document.getElementById('security-nav-btn').classList.toggle('hidden', isGuestMode);
+      document.getElementById('backup-nav-btn').classList.toggle('hidden', isGuestMode);
+
+      document.querySelector('#tab-diary > .cozy-card').classList.toggle('hidden', isGuestMode);
+      document.querySelector('#tab-notes > .cozy-card').classList.toggle('hidden', isGuestMode);
+      document.querySelector('#tab-memories > .cozy-card').classList.toggle('hidden', isGuestMode);
+      const addLetterBtn = document.querySelector('#tab-letters button[onclick="toggleNewLetterForm()"]');
+      if (addLetterBtn) addLetterBtn.classList.toggle('hidden', isGuestMode);
+
+      const allowedTabs = isGuestMode
+        ? ['diary', 'notes', 'memories', 'letters'].filter(t => guestPermissions[t])
+        : ['diary', 'notes', 'memories', 'letters'];
+
+      ['diary', 'notes', 'memories', 'letters'].forEach(t => {
+        const tabBtn = document.querySelector(`.nav-tab[data-tab="${t}"]`);
+        if (tabBtn) tabBtn.classList.toggle('hidden', !allowedTabs.includes(t));
+      });
+
+      if (allowedTabs.length > 0) switchTab(allowedTabs[0]);
+
+      renderMoodControls();
+      renderDiary();
+      renderDeskNotes();
+      renderMemories();
+      renderLetters();
+
+      if (!isGuestMode && !localStorage.getItem(GUIDE_SEEN_KEY)) {
+        openGuideModal();
+      }
+    }
+
+    function lockNow() {
+      activeCryptoKey = null;
+      activePasscode = null;
+      vaultData = null;
+      isGuestMode = false;
+      document.getElementById('app-screen').classList.add('hidden');
+      document.getElementById('lock-screen').classList.remove('hidden');
+      initLockScreen();
+      showToast('Diary locked & cleared from memory 🔒');
+    }
+
+    /* ============================================
+       PRIVACY & SECURITY MODAL (CHANGE PASS + GUEST)
+       ============================================ */
+    function openSecurityModal() {
+      if (isGuestMode) return;
+      document.getElementById('sec-current-pass').value = '';
+      document.getElementById('sec-new-pass').value = '';
+      document.getElementById('sec-confirm-pass').value = '';
+      document.getElementById('sec-pass-error').classList.add('hidden');
+      document.getElementById('sec-guest-error').classList.add('hidden');
+
+      const rawGuest = localStorage.getItem(GUEST_STORAGE_KEY);
+      const toggle = document.getElementById('guest-allow-toggle');
+      toggle.checked = Boolean(rawGuest);
+      if (rawGuest) {
+        const parsed = JSON.parse(rawGuest);
+        const perms = parsed.permissionsMeta || {};
+        document.getElementById('share-diary').checked = perms.diary !== false;
+        document.getElementById('share-notes').checked = perms.notes !== false;
+        document.getElementById('share-memories').checked = Boolean(perms.memories);
+        document.getElementById('share-letters').checked = Boolean(perms.letters);
+      }
+      toggleGuestAccessOptions(true);
+
+      const modal = document.getElementById('security-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSecurityModal() {
+      const modal = document.getElementById('security-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function handleChangePasscode() {
+      const current = document.getElementById('sec-current-pass').value;
+      const next = document.getElementById('sec-new-pass').value.trim();
+      const confirmP = document.getElementById('sec-confirm-pass').value.trim();
+      const newHint = document.getElementById('sec-new-hint').value.trim();
+      const errEl = document.getElementById('sec-pass-error');
+      errEl.classList.add('hidden');
+
+      if (current !== activePasscode) {
+        errEl.textContent = 'Current passcode is incorrect.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (next.length < 3) {
+        errEl.textContent = 'New passcode must be at least 3 characters.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (next !== confirmP) {
+        errEl.textContent = 'New passcode and confirmation do not match.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const newSalt = crypto.getRandomValues(new Uint8Array(16));
+      activeSaltBase64 = bufferToBase64(newSalt);
+      activeCryptoKey = await deriveKeyFromPasscode(next, newSalt);
+      activePasscode = next;
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        salt: activeSaltBase64,
+        hint: newHint
+      }));
+      await encryptAndSaveVault();
+      closeSecurityModal();
+      showToast("Passcode updated & diary re-encrypted! Only your new passcode can open this diary now.");
+    }
+
+    function toggleGuestAccessOptions(skipDelete = false) {
+      const enabled = document.getElementById('guest-allow-toggle').checked;
+      document.getElementById('guest-settings-body').classList.toggle('hidden', !enabled);
+      if (!enabled && !skipDelete) {
+        localStorage.removeItem(GUEST_STORAGE_KEY);
+        deleteGuestFromCloud();
+        showToast('Guest Access turned OFF — encrypted guest snapshot deleted 🔐');
+      }
+    }
+
+    async function saveGuestAccess() {
+      const guestPass = document.getElementById('guest-pass-input').value.trim();
+      const errEl = document.getElementById('sec-guest-error');
+      errEl.classList.add('hidden');
+
+      if (guestPass.length < 3) {
+        errEl.textContent = 'Please enter a guest passcode (at least 3 characters).';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const permissions = {
+        diary: document.getElementById('share-diary').checked,
+        notes: document.getElementById('share-notes').checked,
+        memories: document.getElementById('share-memories').checked,
+        letters: document.getElementById('share-letters').checked
+      };
+
+      const snapshot = {
+        diary: permissions.diary ? vaultData.diary : [],
+        notes: permissions.notes ? vaultData.notes : [],
+        memories: permissions.memories ? vaultData.memories : [],
+        letters: permissions.letters ? vaultData.letters : []
+      };
+
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const guestKey = await deriveKeyFromPasscode(guestPass, salt);
+      const plaintext = textEncoder.encode(JSON.stringify({ permissions, snapshot }));
+      const ciphertext = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, guestKey, plaintext);
+
+      const guestPayload = {
+        salt: bufferToBase64(salt),
+        iv: bufferToBase64(iv),
+        ciphertext: bufferToBase64(ciphertext),
+        permissionsMeta: permissions
+      };
+      localStorage.setItem(GUEST_STORAGE_KEY, JSON.stringify(guestPayload));
+      await pushGuestToCloud(guestPayload);
+
+      document.getElementById('guest-pass-input').value = '';
+      closeSecurityModal();
+      showToast('Guest snapshot encrypted & saved! Share only the guest passcode with him 🌿');
+    }
+
+    function confirmResetVault() {
+      showConfirm('This will permanently erase the diary stored on this browser. Are you sure?', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(GUEST_STORAGE_KEY);
+        localStorage.removeItem(GUIDE_SEEN_KEY);
+        initLockScreen();
+        showToast('Vault cleared.');
+      });
+    }
+
+    /* ============================================
+       EXPORT & IMPORT ENCRYPTED BACKUP
+       ============================================ */
+    function exportEncryptedBackup() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const blob = new Blob([raw], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `our-secret-backup-${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Encrypted backup downloaded! 💾');
+    }
+
+    function showImportFromLock() {
+      document.getElementById('import-backup-input').click();
+    }
+
+    function handleImportBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.salt || !parsed.iv || !parsed.ciphertext) {
+            throw new Error('Invalid backup format');
+          }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          initLockScreen();
+          showToast('Backup restored! Enter your passcode to unlock.');
+        } catch {
+          showToast('That file doesn’t look like a valid diary backup.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function switchTab(tabName) {
+      ['diary', 'notes', 'memories', 'letters'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+      });
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+    }
+
+    function openGuideModal() {
+      currentGuideStep = 0;
+      renderGuideStep();
+      const modal = document.getElementById('guide-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeGuideModal() {
+      const modal = document.getElementById('guide-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      localStorage.setItem(GUIDE_SEEN_KEY, '1');
+    }
+
+    function renderGuideStep() {
+      const step = GUIDE_STEPS[currentGuideStep];
+      document.getElementById('guide-emoji').textContent = step.emoji;
+      document.getElementById('guide-title').textContent = step.title;
+      document.getElementById('guide-body').textContent = step.body;
+
+      const dots = document.getElementById('guide-dots');
+      dots.innerHTML = GUIDE_STEPS.map((_, i) =>
+        `<span class="w-2 h-2 rounded-full transition-all" style="background: ${i === currentGuideStep ? 'var(--accent-rose)' : 'var(--card-border)'}; width: ${i === currentGuideStep ? '18px' : '8px'};"></span>`
+      ).join('');
+
+      document.getElementById('guide-prev').classList.toggle('hidden', currentGuideStep === 0);
+      document.getElementById('guide-next').textContent = currentGuideStep === GUIDE_STEPS.length - 1 ? 'Start Writing ✨' : 'Next →';
+    }
+
+    function stepGuide(delta) {
+      const next = currentGuideStep + delta;
+      if (next >= GUIDE_STEPS.length) {
+        closeGuideModal();
+        return;
+      }
+      if (next >= 0) {
+        currentGuideStep = next;
+        renderGuideStep();
+      }
+    }
+
+    function renderMoodControls() {
+      const selector = document.getElementById('mood-selector');
+      selector.innerHTML = MOODS.map(m => `
+        <button type="button" onclick="selectMood('${m.id}')" class="px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1 transition-all border"
+          style="background: ${selectedMood === m.id ? 'var(--accent-rose-soft)' : 'transparent'};
+                 border-color: ${selectedMood === m.id ? 'var(--accent-rose)' : 'var(--card-border)'};">
+          <span>${m.emoji}</span><span>${m.label}</span>
+        </button>
+      `).join('');
+
+      const filter = document.getElementById('diary-mood-filter');
+      if (filter.options.length === 1) {
+        MOODS.forEach(m => {
+          const opt = document.createElement('option');
+          opt.value = m.id;
+          opt.textContent = `${m.emoji} ${m.label}`;
+          filter.appendChild(opt);
+        });
+      }
+    }
+
+    function selectMood(moodId) {
+      selectedMood = moodId;
+      renderMoodControls();
+    }
+
+    async function saveDiaryEntry() {
+      const title = document.getElementById('diary-title').value.trim() || 'Untitled Thought';
+      const content = document.getElementById('diary-content').value.trim();
+      const editId = document.getElementById('editing-diary-id').value;
+
+      if (!content) {
+        showToast('Write a few words first before saving.');
+        return;
+      }
+
+      if (editId) {
+        const idx = vaultData.diary.findIndex(e => e.id === editId);
+        if (idx !== -1) {
+          vaultData.diary[idx] = { ...vaultData.diary[idx], title, content, mood: selectedMood };
+        }
+        cancelDiaryEdit();
+        showToast('Entry updated & encrypted ✨');
+      } else {
+        vaultData.diary.unshift({
+          id: 'd_' + Date.now(),
+          title,
+          content,
+          mood: selectedMood,
+          date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }),
+          timestamp: Date.now()
+        });
+        document.getElementById('diary-title').value = '';
+        document.getElementById('diary-content').value = '';
+        showToast('Saved safely to your diary ✨');
+      }
+
+      await encryptAndSaveVault();
+      renderDiary();
+    }
+
+    function editDiaryEntry(id) {
+      const entry = vaultData.diary.find(e => e.id === id);
+      if (!entry) return;
+      document.getElementById('diary-title').value = entry.title;
+      document.getElementById('diary-content').value = entry.content;
+      document.getElementById('editing-diary-id').value = entry.id;
+      selectedMood = entry.mood;
+      renderMoodControls();
+      document.getElementById('editing-indicator').classList.remove('hidden');
+      document.getElementById('editing-indicator').classList.add('flex');
+      document.getElementById('save-diary-btn-label').textContent = 'Update Entry';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelDiaryEdit() {
+      document.getElementById('editing-diary-id').value = '';
+      document.getElementById('diary-title').value = '';
+      document.getElementById('diary-content').value = '';
+      document.getElementById('editing-indicator').classList.add('hidden');
+      document.getElementById('editing-indicator').classList.remove('flex');
+      document.getElementById('save-diary-btn-label').textContent = 'Save Entry';
+    }
+
+    function deleteDiaryEntry(id) {
+      showConfirm('Delete this diary entry?', async () => {
+        vaultData.diary = vaultData.diary.filter(e => e.id !== id);
+        await encryptAndSaveVault();
+        renderDiary();
+        showToast('Entry deleted.');
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function renderDiary() {
+      const list = document.getElementById('diary-list');
+      const query = document.getElementById('diary-search').value.toLowerCase().trim();
+      const moodFilter = document.getElementById('diary-mood-filter').value;
+
+      const filtered = vaultData.diary.filter(e => {
+        const matchesQuery = !query || e.title.toLowerCase().includes(query) || e.content.toLowerCase().includes(query);
+        const matchesMood = moodFilter === 'all' || e.mood === moodFilter;
+        return matchesQuery && matchesMood;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="cozy-card rounded-3xl p-8 text-center text-sm" style="color: var(--text-muted);">No diary entries found yet. Write your first quiet thought above! 🌸</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(e => {
+        const m = MOODS.find(x => x.id === e.mood) || MOODS[0];
+        const actions = isGuestMode ? '' : `
+          <div class="mt-4 pt-3 border-t flex justify-end gap-3 text-xs" style="border-color: var(--card-border);">
+            <button onclick="editDiaryEntry('${e.id}')" class="hover:underline font-semibold" style="color: var(--accent-sage);">Edit</button>
+            <button onclick="deleteDiaryEntry('${e.id}')" class="hover:underline text-rose-400 font-semibold">Delete</button>
+          </div>
+        `;
+        return `
+          <article class="cozy-card rounded-3xl p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xl">${m.emoji}</span>
+                <h3 class="font-hand text-2xl sm:text-3xl font-semibold">${escapeHtml(e.title)}</h3>
+              </div>
+              <span class="text-xs px-2.5 py-1 rounded-full" style="background: var(--bg-secondary); color: var(--text-muted);">${escapeHtml(e.date)}</span>
+            </div>
+            <p class="lined-paper text-sm whitespace-pre-wrap mt-2">${escapeHtml(e.content)}</p>
+            ${actions}
+          </article>
+        `;
+      }).join('');
+    }
+
+    function setNoteAuthor(author) {
+      currentNoteAuthor = author;
+      const herBtn = document.getElementById('author-her-btn');
+      const meBtn = document.getElementById('author-me-btn');
+      if (author === 'her') {
+        herBtn.style.background = 'var(--accent-rose)'; herBtn.style.color = '#fff';
+        meBtn.style.background = 'transparent'; meBtn.style.color = 'var(--text-muted)';
+      } else {
+        meBtn.style.background = 'var(--accent-sage)'; meBtn.style.color = '#fff';
+        herBtn.style.background = 'transparent'; herBtn.style.color = 'var(--text-muted)';
+      }
+    }
+
+    async function addDeskNote() {
+      const text = document.getElementById('desk-note-text').value.trim();
+      if (!text) return;
+      vaultData.notes.unshift({
+        id: 'n_' + Date.now(),
+        author: currentNoteAuthor,
+        text,
+        date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+        replies: []
+      });
+      document.getElementById('desk-note-text').value = '';
+      await encryptAndSaveVault();
+      renderDeskNotes();
+      showToast('Note passed across the desk! 💌');
+    }
+
+    async function addNoteReply(noteId) {
+      const input = document.getElementById(`reply-input-${noteId}`);
+      const text = input.value.trim();
+      if (!text) return;
+      const note = vaultData.notes.find(n => n.id === noteId);
+      if (!note) return;
+      note.replies = note.replies || [];
+      note.replies.push({ author: currentNoteAuthor, text });
+      input.value = '';
+      await encryptAndSaveVault();
+      renderDeskNotes();
+    }
+
+    function deleteDeskNote(id) {
+      showConfirm('Remove this desk note?', async () => {
+        vaultData.notes = vaultData.notes.filter(n => n.id !== id);
+        await encryptAndSaveVault();
+        renderDeskNotes();
+      });
+    }
+
+    function renderDeskNotes() {
+      const grid = document.getElementById('notes-grid');
+      if (!vaultData.notes.length) {
+        grid.innerHTML = `<div class="col-span-full cozy-card rounded-3xl p-8 text-center text-sm" style="color: var(--text-muted);">No notes yet. Pass the first little note above!</div>`;
+        return;
+      }
+      grid.innerHTML = vaultData.notes.map(n => {
+        const isHer = n.author === 'her';
+        return `
+          <div class="cozy-card rounded-3xl p-5 flex flex-col justify-between" style="border-top: 4px solid ${isHer ? 'var(--accent-rose)' : 'var(--accent-sage)'};">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full" style="background: ${isHer ? 'var(--accent-rose-soft)' : 'var(--accent-sage-soft)'};">
+                  ${isHer ? 'From Her 🌸' : 'From Me 🌿'}
+                </span>
+                <div class="flex items-center gap-2 text-xs" style="color: var(--text-muted);">
+                  <span>${escapeHtml(n.date)}</span>
+                  ${isGuestMode ? '' : `<button onclick="deleteDeskNote('${n.id}')" class="text-rose-400 hover:underline">✕</button>`}
+                </div>
+              </div>
+              <p class="font-hand text-2xl leading-snug mb-3">${escapeHtml(n.text)}</p>
+
+              <div class="space-y-2 mb-3">
+                ${(n.replies || []).map(r => `
+                  <div class="text-xs p-2.5 rounded-2xl" style="background: var(--bg-secondary);">
+                    <strong style="color: ${r.author === 'her' ? 'var(--accent-rose)' : 'var(--accent-sage)'};">${r.author === 'her' ? 'Her:' : 'Me:'}</strong>
+                    ${escapeHtml(r.text)}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            ${isGuestMode ? '' : `
+              <div class="flex gap-2 mt-2">
+                <input id="reply-input-${n.id}" type="text" placeholder="Write a tiny reply..." class="cozy-input flex-1 px-3 py-1.5 rounded-full text-xs" onkeydown="if(event.key==='Enter') addNoteReply('${n.id}')" />
+                <button onclick="addNoteReply('${n.id}')" class="cozy-btn-ghost px-3 py-1.5 rounded-full text-xs font-semibold">Reply</button>
+              </div>
+            `}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleMemoryPhotoSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 600;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          pendingMemoryPhotoData = canvas.toDataURL('image/jpeg', 0.72);
+          document.getElementById('mem-photo-label').textContent = 'Photo Attached ✓';
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function addMemory() {
+      const caption = document.getElementById('mem-caption').value.trim() || 'A favorite moment';
+      const date = document.getElementById('mem-date').value || new Date().toISOString().split('T')[0];
+      const tilt = Math.floor(Math.random() * 7) - 3;
+
+      vaultData.memories.unshift({
+        id: 'm_' + Date.now(),
+        caption,
+        date,
+        photo: pendingMemoryPhotoData,
+        tilt
+      });
+
+      pendingMemoryPhotoData = null;
+      document.getElementById('mem-caption').value = '';
+      document.getElementById('mem-photo').value = '';
+      document.getElementById('mem-photo-label').textContent = 'Attach Photo (optional)';
+
+      await encryptAndSaveVault();
+      renderMemories();
+      showToast('Polaroid tucked into the vault! 📸');
+    }
+
+    function deleteMemory(id) {
+      showConfirm('Remove this polaroid memory?', async () => {
+        vaultData.memories = vaultData.memories.filter(m => m.id !== id);
+        await encryptAndSaveVault();
+        renderMemories();
+      });
+    }
+
+    function renderMemories() {
+      const grid = document.getElementById('memories-grid');
+      if (!vaultData.memories.length) {
+        grid.innerHTML = `<div class="col-span-full cozy-card rounded-3xl p-8 text-center text-sm" style="color: var(--text-muted);">No polaroids saved yet. Add your first memory above!</div>`;
+        return;
+      }
+      grid.innerHTML = vaultData.memories.map(m => `
+        <div class="polaroid-card relative" style="transform: rotate(${m.tilt || 0}deg);">
+          ${isGuestMode ? '' : `<button onclick="deleteMemory('${m.id}')" class="absolute top-3 right-3 w-6 h-6 rounded-full text-xs flex items-center justify-center bg-black/40 text-white hover:bg-rose-500 transition-colors">✕</button>`}
+          <div class="aspect-square w-full rounded-md overflow-hidden mb-3 flex items-center justify-center" style="background: var(--accent-rose-soft);">
+            ${m.photo
+              ? `<img src="${m.photo}" alt="${escapeHtml(m.caption)}" class="w-full h-full object-cover" />`
+              : `<div class="text-center p-4"><div class="text-5xl mb-2">🌷</div><p class="font-hand text-xl" style="color: var(--accent-rose);">Precious Memory</p></div>`
+            }
+          </div>
+          <p class="font-hand text-2xl text-center leading-tight">${escapeHtml(m.caption)}</p>
+          <p class="text-[11px] text-center mt-1" style="color: var(--text-muted);">${escapeHtml(m.date)}</p>
+        </div>
+      `).join('');
+    }
+
+    function toggleNewLetterForm() {
+      document.getElementById('new-letter-form').classList.toggle('hidden');
+    }
+
+    async function addOpenWhenLetter() {
+      const title = document.getElementById('letter-title').value.trim();
+      const body = document.getElementById('letter-body').value.trim();
+      if (!title || !body) {
+        showToast('Please add both a title and a message inside.');
+        return;
+      }
+      vaultData.letters.unshift({ id: 'l_' + Date.now(), title, body });
+      document.getElementById('letter-title').value = '';
+      document.getElementById('letter-body').value = '';
+      toggleNewLetterForm();
+      await encryptAndSaveVault();
+      renderLetters();
+      showToast('Envelope sealed & encrypted 💌');
+    }
+
+    function openLetterModal(id) {
+      const letter = vaultData.letters.find(l => l.id === id);
+      if (!letter) return;
+      document.getElementById('modal-letter-title').textContent = letter.title;
+      document.getElementById('modal-letter-body').textContent = letter.body;
+      const delBtn = document.getElementById('delete-letter-btn');
+      delBtn.classList.toggle('hidden', isGuestMode);
+      delBtn.onclick = () => {
+        closeLetterModal();
+        showConfirm('Delete this sealed letter?', async () => {
+          vaultData.letters = vaultData.letters.filter(l => l.id !== id);
+          await encryptAndSaveVault();
+          renderLetters();
+          showToast('Letter removed.');
+        });
+      };
+      const modal = document.getElementById('letter-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeLetterModal() {
+      const modal = document.getElementById('letter-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderLetters() {
+      const grid = document.getElementById('letters-grid');
+      if (!vaultData.letters.length) {
+        grid.innerHTML = `<div class="col-span-full cozy-card rounded-3xl p-8 text-center text-sm" style="color: var(--text-muted);">No letters yet. Click "+ Write New Letter" to seal one!</div>`;
+        return;
+      }
+      grid.innerHTML = vaultData.letters.map(l => `
+        <button onclick="openLetterModal('${l.id}')" class="cozy-card rounded-3xl p-6 text-left group hover:-translate-y-1 transition-all relative overflow-hidden">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="text-[11px] uppercase tracking-widest font-semibold" style="color: var(--accent-gold);">Sealed Envelope</span>
+              <h3 class="font-hand text-2xl sm:text-3xl font-semibold mt-1 leading-tight">${escapeHtml(l.title)}</h3>
+            </div>
+            <div class="w-11 h-11 shrink-0 rounded-full flex items-center justify-center text-lg shadow-md group-hover:scale-110 transition-transform"
+                 style="background: linear-gradient(135deg, var(--accent-rose), #be6d7e); color: #fff;">
+              ♥
+            </div>
+          </div>
+          <p class="text-xs mt-4 font-semibold flex items-center gap-1" style="color: var(--accent-rose);">
+            Tap to break the wax seal →
+          </p>
+        </button>
+      `).join('');
+    }
+
+    Object.assign(window, {
+      toggleTheme, setLockMode, handleUnlockVault, handleUnlockGuest,
+      showImportFromLock, confirmResetVault, openSecurityModal, closeSecurityModal,
+      handleChangePasscode, toggleGuestAccessOptions, saveGuestAccess,
+      openGuideModal, closeGuideModal, stepGuide, exportEncryptedBackup,
+      handleImportBackup, lockNow, switchTab, selectMood, saveDiaryEntry,
+      editDiaryEntry, cancelDiaryEdit, deleteDiaryEntry, renderDiary,
+      setNoteAuthor, addDeskNote, addNoteReply, deleteDeskNote,
+      handleMemoryPhotoSelect, addMemory, deleteMemory,
+      toggleNewLetterForm, addOpenWhenLetter, openLetterModal, closeLetterModal,
+      resolveConfirm
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme(localStorage.getItem(THEME_KEY) === 'night');
+      initFloatingParticles();
+      initLockScreen();
+      initCloudSync();
+    });
+  </script>
+</body>
+</html>
